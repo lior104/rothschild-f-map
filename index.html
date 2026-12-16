@@ -1,0 +1,93 @@
+<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>מתחם F: קו כחול על גבי מפת גושים וחלקות</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+html,body,#map{height:100%;margin:0}
+.leaflet-tooltip.lbl{background:none;border:none;box-shadow:none;color:#fff;font:bold 14px Arial;text-shadow:0 0 3px #000,0 0 3px #000,0 0 3px #000;text-align:center;line-height:1.2;padding:0}
+.leaflet-tooltip.lbl:before{display:none}
+.lbl small{font-weight:normal;font-size:11px}
+.leaflet-tooltip.n{font-weight:normal;font-size:11px;color:#e6e6e6}
+#title{position:absolute;z-index:1000;top:10px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.95);padding:8px 14px;font:14px Arial;border:1px solid #888;text-align:center;direction:rtl}
+#title b{font-size:16px}
+#leg{position:absolute;z-index:1000;bottom:24px;right:10px;background:rgba(255,255,255,.95);padding:8px 12px;font:13px Arial;border:1px solid #888;direction:rtl;line-height:1.6}
+#leg i{display:inline-block;width:26px;height:0;border-top:4px solid #1f4fd8;vertical-align:middle;margin-left:6px}
+</style></head><body><div id="map"></div>
+<div id="title"><b>מתחם F: הקו הכחול על גבי מפת גושים וחלקות</b><br>גוש 3926, 18 חלקות, 13.4 דונם, 175 יח"ד לפחות. שלושה קווים כחולים (אשכולות)</div>
+<div id="leg"><i></i>קו כחול (גבול אשכול)<br>מסגרת לבנה עם מספר ומען: חלקות בטבלה "מצב קיים"<br>מספר אפור בלבד: חלקות סמוכות שאינן בטבלה<br>1 מערב: 43 יח"ד · 2 מזרח: 100 יח"ד · 3 רמז: 32 יח"ד<br><small>איור להמחשה, אינו קו כחול מוסמך. גיאומטריה: GovMap (parcel_all), 7.12.2026. תצלום: Esri World Imagery.</small></div>
+<script>
+const RAW=`M|129|385,516 413,734 416,757 529,742 526,735 524,720 512,625 495,490
+M|1296|385,516 338,530 269,550 294,749 413,734
+M|1305|495,490 512,625 524,720 579,713 590,710 600,705 608,698 614,690 618,681 620,670 620,662 619,655 577,470
+M|135|267,173 34,245 66,356 290,286 272,199
+M|137|230,84 26,118 0,122 34,245 267,173 247,81
+M|139|776,476 645,506 694,722 807,706
+M|140|892,449 875,454 776,476 807,706 922,693
+M|142|1019,542 1032,651 1035,679 1129,667 1152,664 1108,412 1006,430
+M|143|850,338 619,390 645,506 776,476 875,454
+M|144|850,338 875,454 892,449 1006,430 1108,412 1088,296
+M|145|850,338 825,222 593,275 619,390
+M|146|1068,181 825,222 850,338 1088,296
+M|147|800,106 567,160 593,275 825,222 801,111
+M|148|1048,69 801,111 825,222 1068,181
+M|149|777,0 622,24 539,38 567,160 800,106
+M|172|269,550 132,591 186,786 297,772 294,749
+M|292|892,449 922,693 924,693 937,691 934,668 920,554 1019,542 1006,430
+M|293|920,554 934,668 937,691 1035,679 1032,651 1019,542
+N|1295|413,734 294,749 297,772 416,757
+N|1306|577,470 619,655 619,656 645,720 526,735 524,720 579,713 588,468
+N|131|318,416 315,404 98,471 132,591 269,550 338,530
+N|132|318,416 338,530 385,516 495,490 577,470 588,468 564,361
+N|133|290,286 66,356 98,471 315,404 295,308
+N|134|564,361 539,253 295,308 315,404 318,416
+N|136|539,253 515,145 272,199 290,286 295,308
+N|138|385,62 247,81 267,173 272,199 515,145 492,45
+N|150|817,-6 777,0 800,106 801,111 1048,69 1030,-39 976,-31
+N|151|1281,404 1160,424 1199,658 1310,644
+N|155|1393,384 1372,268 1140,311 1160,424 1281,404
+N|157|1120,193 1140,311 1372,268 1371,260 1349,152 1131,190
+N|169|567,160 539,38 492,45 515,145 539,253 564,361 588,468 619,601 645,720 647,728 694,722 645,506 619,390 593,275
+N|170|1048,69 1068,181 1088,296 1108,412 1152,664 1199,658 1160,424 1140,311 1120,193 1099,74 1078,-47 1030,-39
+N|622|647,728 645,720 526,735 529,742
+N|923|969,-72 811,-47 817,-6 976,-31
+N|927|617,-9 622,24 777,0 817,-6 811,-47 616,-16
+N|931|379,25 385,62 492,45 539,38 622,24 617,-9 398,23
+N|932|598,-153 379,-122 398,23 617,-9 616,-16
+N|937|230,84 247,81 385,62 379,25 354,-160 195,-138
+N|940|187,-188 151,-412 140,-411 124,-405 1,-387 -109,-371 -115,-370 26,118 230,84 195,-138
+N|123|390,970 392,828 244,846 241,971
+N|125|390,970 387,1093 385,1212 384,1331 382,1450 382,1566 381,1683 438,1676 440,1475 443,1295 444,1234 446,1073 447,965 449,820 392,828
+N|126|777,970 775,1078 773,1239 832,1240 834,1127 834,1067 836,917 839,772 780,780
+N|259|244,846 114,862 114,985 241,984 241,971
+N|89|777,970 780,780 669,794 690,970
+N|90|690,970 669,794 557,807 581,968 608,969
+N|91|581,968 557,807 450,820 449,820 447,965
+N|72|1268,719 1166,732 1191,902 1278,899 1297,898
+N|73|1166,732 1056,745 1078,907 1172,903 1191,902
+N|74|1056,745 946,759 967,911 1062,907 1078,907
+N|75|897,765 839,772 836,917 951,912 967,911 946,759`;
+const X0=3873125.6997,Y0=3758491.0268,R=6378137;
+const toLL=u=>{const x=X0+u[0]*0.2,y=Y0+u[1]*0.2;return [(2*Math.atan(Math.exp(y/R))-Math.PI/2)*180/Math.PI,x/R*180/Math.PI];};
+const info={'129':['רוטשילד 109',12],'1296':['רוטשילד 111',9],'1305':['רוטשילד 107',10],'172':['רוטשילד 113',12],'139':['רוטשילד 105',null],'140':['רוטשילד 103',1],'292':['רוטשילד 101',null],'293':['רוטשילד 99',1],'142':['רוטשילד 97',15],'135':['רמז 7',16],'137':['רמז 9',16],'143':['ההדרים 3',8],'145':['ההדרים 5',9],'147':['ההדרים 7',32],'149':['ההדרים 9',null],'144':['השדה 4',8],'146':['השדה 6',16],'148':['השדה 8',10]};
+const polys=RAW.split('\n').map(l=>{const p=l.split('|');return {k:p[0],id:p[1],u:p[2].trim().split(' ').map(s=>s.split(',').map(Number))};});
+const map=L.map('map',{maxZoom:21,zoomSnap:0.25});
+const aerial=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:21,maxNativeZoom:19,attribution:'Esri World Imagery'});
+const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:21,maxNativeZoom:19,attribution:'&copy; OpenStreetMap'});
+aerial.addTo(map);
+const gN=L.layerGroup().addTo(map),gM=L.layerGroup().addTo(map),gB=L.layerGroup().addTo(map);
+const cen=u=>{let A=0,cx=0,cy=0;for(let i=0;i<u.length;i++){const a=u[i],b=u[(i+1)%u.length];const c=a[0]*b[1]-b[0]*a[1];A+=c;cx+=(a[0]+b[0])*c;cy+=(a[1]+b[1])*c;}A/=2;return [cx/(6*A),cy/(6*A)];};
+const edges={};const all=[];
+polys.forEach(p=>{const ll=p.u.map(toLL);
+ if(p.k==='N'){L.polygon(ll,{color:'#fff',weight:1,opacity:.7,fillOpacity:0}).addTo(gN);
+  L.marker(toLL(cen(p.u)),{opacity:0}).bindTooltip(p.id,{permanent:true,direction:'center',className:'lbl n'}).addTo(gN);}
+ else{const i=info[p.id];L.polygon(ll,{color:'#fff',weight:1.5,opacity:.9,fillColor:'#fff',fillOpacity:.12}).addTo(gM);
+  const t='<b>'+p.id+'</b><br>'+i[0]+'<br><small>'+(i[1]===null?'אין נתון':i[1]+' יח"ד')+'</small>';
+  L.marker(toLL(cen(p.u)),{opacity:0}).bindTooltip(t,{permanent:true,direction:'center',className:'lbl'}).addTo(gM);
+  p.u.forEach((a,j)=>{const b=p.u[(j+1)%p.u.length];const ka=a.join(','),kb=b.join(',');const k=ka<kb?ka+'|'+kb:kb+'|'+ka;(edges[k]=edges[k]||{a:a,b:b,n:0}).n++;});
+  ll.forEach(x=>all.push(x));}});
+const segs=Object.values(edges).filter(e=>e.n===1).map(e=>[toLL(e.a),toLL(e.b)]);
+L.polyline(segs,{color:'#1f4fd8',weight:5,opacity:1,lineCap:'round'}).addTo(gB);
+[['1',300,830],['2',1050,770],['3',-8,300]].forEach(b=>{L.marker(toLL([b[1],b[2]]),{icon:L.divIcon({className:'',html:'<div style="background:#1f4fd8;color:#fff;border-radius:50%;width:26px;height:26px;line-height:26px;text-align:center;font:bold 15px Arial;border:2px solid #fff">'+b[0]+'</div>',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(gB);});
+map.fitBounds(L.latLngBounds(all).pad(0.25));
+L.control.layers({'תצלום אוויר':aerial,'מפת רחובות':osm},{'קו כחול':gB,'חלקות בטבלה':gM,'חלקות סמוכות':gN},{collapsed:false,position:'topright'}).addTo(map);
+L.control.scale({imperial:false}).addTo(map);
+</script></body></html>
