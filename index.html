@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>מתחם F: קו כחול על גבי מפת גושים וחלקות</title>
+<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>מתחם F: קו כחול על גבי מפת גושים וחלקות</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
@@ -87,7 +87,7 @@ polys.forEach(p=>{const ll=p.u.map(toLL);
 const segs=Object.values(edges).filter(e=>e.n===1).map(e=>[toLL(e.a),toLL(e.b)]);
 L.polyline(segs,{color:'#1f4fd8',weight:5,opacity:1,lineCap:'round'}).addTo(gB);
 [['1',300,830],['2',1050,770],['3',-8,300]].forEach(b=>{L.marker(toLL([b[1],b[2]]),{icon:L.divIcon({className:'',html:'<div style="background:#1f4fd8;color:#fff;border-radius:50%;width:26px;height:26px;line-height:26px;text-align:center;font:bold 15px Arial;border:2px solid #fff">'+b[0]+'</div>',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(gB);});
-map.fitBounds(L.latLngBounds(all).pad(0.25));
+map.fitBounds(L.latLngBounds(all).pad(0.08));
 L.control.layers({'תצלום אוויר':aerial,'מפת רחובות':osm},{'קו כחול':gB,'חלקות בטבלה':gM,'חלקות סמוכות':gN},{collapsed:false,position:'topright'}).addTo(map);
 L.control.scale({imperial:false}).addTo(map);
 </script></body></html>
